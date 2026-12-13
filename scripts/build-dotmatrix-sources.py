@@ -159,8 +159,11 @@ ELEMENT_WEIGHT = 440
 # The gftools builder configuration. Autohinting and flattening components
 # would move the outlines off the pixel grid. gftools builds a second, small
 # caps family (DotMatrix Mono SC...) of every font that has the smcp feature;
-# the small caps are in the fonts themselves, through smcp and c2sc. No .otf
-# fonts: CFF has no components, so every dot would be an outline of its own.
+# the small caps are in the fonts themselves, through smcp and c2sc. CFF has no
+# components, so the .otf fonts decompose the dots. Overlaps are kept: merging
+# the dots of the .otf fonts makes every outline unique, so the subroutines
+# cannot share them (1.37 MB instead of 0.52 MB for Mono Regular), and takes
+# five times as long. The .ttf fonts keep their components either way.
 GFTOOLS_CONFIG = """sources:
   - {designspace}
 outputDir: ../../fonts
@@ -168,7 +171,8 @@ autohintTTF: false
 flattenComponents: false
 buildVariable: false
 buildSmallCap: false
-buildOTF: false
+buildOTF: true
+removeOutlineOverlaps: false
 """
 
 

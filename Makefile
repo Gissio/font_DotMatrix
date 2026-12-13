@@ -9,7 +9,7 @@ build/base/%.bdf: venv sources/%.kbitx
 # The mark anchors of the base fonts, placed by rule from the .kbitx sources and
 # the overrides, and the text that tests them (from the Regular)
 sources/DotMatrix-%-anchors.yaml: venv sources/DotMatrix-%.kbitx sources/DotMatrix-%-anchor-overrides.yaml scripts/build-anchors.py
-	. venv/bin/activate; python3 scripts/build-anchors.py "sources/DotMatrix-$*.kbitx" "sources/DotMatrix-$*-anchor-overrides.yaml" "sources/DotMatrix-$*-anchors.yaml" $(if $(filter Regular,$*),--test "documentation/DotMatrix-anchor-test.txt")
+	. venv/bin/activate; python3 scripts/build-anchors.py "sources/DotMatrix-$*.kbitx" "sources/DotMatrix-$*-anchor-overrides.yaml" "sources/DotMatrix-$*-anchors.yaml" $(if $(filter Regular,$*),--test "tests/DotMatrix-anchor-test.txt")
 
 # The .bdf fonts of the dot layouts (Mono and Sans, single and double), and the masters and the
 # gftools builder configuration of each font, made from the base .bdf fonts

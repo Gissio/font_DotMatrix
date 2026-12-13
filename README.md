@@ -26,7 +26,7 @@
 
 ## Setting up
 
-The built fonts are in `fonts/`: `ttf` for desktop applications, and `webfonts` (`.woff2`) for the web. Install the families you want, then pick **DotMatrix Code** for ligatures, or **DotMatrix Mono** for none.
+The built fonts are in `fonts/`: `ttf` (TrueType outlines) and `otf` (CFF outlines) for desktop applications, and `webfonts` (`.woff2`) for the web. Install the families you want, then pick **DotMatrix Code** for ligatures, or **DotMatrix Mono** for none.
 
 **VS Code** (`settings.json`). VS Code turns ligatures off unless you turn them on:
 

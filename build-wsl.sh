@@ -86,8 +86,8 @@ echo "Running make ${TARGETS[*]} in $BUILD_DIR on $BUILD_CPUS CPUs"
 taskset -c "0-$(( BUILD_CPUS - 1 ))" make -C "$BUILD_DIR" "${TARGETS[@]}"
 
 # Copy the results back: the fonts (make build recreates the folder), make's
-# state files with their times, the glyph viewer page, reports and specimen
-# images
+# state files with their times, the glyph viewer page, reports, the anchor test
+# text and specimen images
 echo "Copying results back to $REPO_DIR"
 if [ -d "$BUILD_DIR/fonts" ]; then
     rsync -a --delete "$BUILD_DIR/fonts/" "$REPO_DIR/fonts/"
@@ -109,6 +109,9 @@ if [ -e "$BUILD_DIR/index.html" ]; then
 fi
 if [ -d "$BUILD_DIR/out" ]; then
     rsync -a "$BUILD_DIR/out/" "$REPO_DIR/out/"
+fi
+if [ -d "$BUILD_DIR/tests" ]; then
+    rsync -a --update "$BUILD_DIR/tests/" "$REPO_DIR/tests/"
 fi
 if [ -d "$BUILD_DIR/documentation" ]; then
     rsync -a --update --exclude='*.py' --exclude=__pycache__ \
