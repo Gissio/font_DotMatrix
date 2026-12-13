@@ -27,6 +27,7 @@ SCRIPT_NAMES = {
     "Latn": "Latin",
     "Grek": "Greek",
     "Cyrl": "Cyrillic",
+    "Armn": "Armenian",
     "Hebr": "Hebrew",
 }
 
@@ -40,6 +41,7 @@ CORE_LETTERS = {
     "Latn": [(0x41, 0x5A), (0x61, 0x7A)],
     "Grek": [(0x391, 0x3A9), (0x3B1, 0x3C9)],
     "Cyrl": [(0x410, 0x42F), (0x430, 0x44F)],
+    "Armn": [(0x531, 0x556), (0x561, 0x586)],
     "Hebr": [(0x5D0, 0x5EA)],
 }
 
@@ -211,7 +213,7 @@ def get_section(code):
         if block == "Dingbats" and re.search(r"CIRCLED.*\b(DIGIT|NUMBER)\b", name):
             return "Enclosed"
         return section
-    if script in ("Cyrl", "Hebr") and category[0] != "L":
+    if script in ("Cyrl", "Armn", "Hebr") and category[0] != "L":
         return f"{script_name} other"
     if category in ("Lm", "Sk"):
         return "Modifier letters"
@@ -325,7 +327,11 @@ def main():
         action="append",
         required=True,
         metavar=("NAME", "FONT"),
-        help="a family name with its font",
+        help="a family name with its font: a button of the page",
+    )
+    parser.add_argument(
+        "--title",
+        help="the title of the page; by default the names of the families",
     )
     args = parser.parse_args()
 
@@ -396,7 +402,7 @@ def main():
     end = html.index("// END GLYPHS")
     end = html.rindex("\n", 0, end) + 1
     html = html[:begin] + data.replace("\n", newline) + html[end:]
-    title = " · ".join(family["name"] for family in families)
+    title = args.title or " · ".join(family["name"] for family in families)
     html = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", html, count=1)
     with open(args.html, "w", encoding="utf-8", newline="") as file:
         file.write(html)

@@ -19,7 +19,9 @@ build/sources.stamp: venv build/base/DotMatrix-Regular.bdf build/base/DotMatrix-
 
 # The glyph table of the glyph viewer (the GitHub Pages site)
 index.html: venv build.stamp scripts/update-index.py
-	. venv/bin/activate; python3 scripts/update-index.py index.html --family "DotMatrix Mono" "fonts/webfonts/DotMatrixMono-Regular.woff2"
+	. venv/bin/activate; python3 scripts/update-index.py index.html --title "DotMatrix Mono" \
+		--family "DotMatrix Mono" "fonts/webfonts/DotMatrixMono-Regular.woff2" \
+		--family "DotMatrix Mono Italic" "fonts/webfonts/DotMatrixMono-Italic.woff2"
 
 help:
 	@echo "###"
