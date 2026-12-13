@@ -25,8 +25,11 @@
 #   Emphasized Expanded Pica         DotMatrix Mono Emphasized UltraExpanded  9
 #
 # Each has a proportional version, DotMatrix Sans: DotMatrix Sans, DotMatrix
-# Sans Condensed... The styles are Regular, Bold (double strike), Italic and
-# Bold Italic. A font is a mode in a style.
+# Sans Condensed... and a version for programming, DotMatrix Code: DotMatrix
+# Mono with the ligatures, runs and numeric forms of the calt feature (the
+# unencoded .liga, .seq and .num glyphs of the .kbitx sources), as Tiny5 Code
+# is Tiny5 Mono with them. The styles are Regular, Bold (double strike), Italic
+# and Bold Italic. A font is a mode in a style.
 #
 # The Emphasized modes are not built (see BUILD_EMPHASIZED): Bold makes the
 # text heavier. They can still be generated.
@@ -35,12 +38,10 @@
 #
 # License: MIT
 
-import collections
 import copy
 import itertools
 import logging
 import shutil
-import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -50,14 +51,19 @@ import bdflib.writer
 import yaml
 
 from bdf2ufo.bdf_font import BDFFont
-from bdf2ufo.data import MARKS
-from bdf2ufo.decomposition import build_decomposition
 from bdf2ufo.designspace import DesignSpace
 
 ROOT = Path(__file__).parent.parent
 BUILD_DIR = ROOT / "build"
 BASE_DIR = BUILD_DIR / "base"
-COMMON_CONFIG = ROOT / "sources" / "DotMatrix-build-config.yaml"
+SOURCES_DIR = ROOT / "sources"
+COMMON_CONFIG = SOURCES_DIR / "DotMatrix-build-config.yaml"
+
+# The options of DotMatrix Code made from each source (Regular or Italic),
+# applied on top of the shared ones, as Tiny5Code-build-config.yaml on top of
+# Tiny5Mono-build-config.yaml
+def get_code_config_path(base_style):
+    return SOURCES_DIR / f"DotMatrixCode-{base_style}-build-config.yaml"
 
 # The width, in pixels, of a character cell in the base fonts
 CELL_WIDTH = 12
@@ -103,8 +109,9 @@ class Mode:
     scale: float
     wdth: float
 
-    def family_name(self, proportional):
-        words = ["DotMatrix", "Sans" if proportional else "Mono"]
+    def family_name(self, group):
+        """The family name of the mode in a group: Mono, Sans or Code."""
+        words = ["DotMatrix", group]
         if self.emphasized:
             words.append("Emphasized")
         if self.width:
@@ -132,6 +139,11 @@ MODES = [
 # layout, so the other fonts are the same either way.
 BUILD_EMPHASIZED = False
 
+# Whether only DotMatrix Mono Regular and DotMatrix Mono Italic are built, for
+# testing: a faster build that covers both .kbitx sources. Keep it False for a
+# release.
+BUILD_TEST_ONLY = False
+
 
 # The weight (wght) of the regular and bold styles. The elements are 1.10 of a
 # row, bigger than the pins of the printer (0.8 of a row), as the ink of the
@@ -144,17 +156,19 @@ REGULAR_WEIGHT = 400
 BOLD_WEIGHT = 700
 ELEMENT_WEIGHT = 440
 
-# The marks that are placed above or below the base letter
-ANCHOR_NAMES = ("top", "bottom")
-
 # The gftools builder configuration. Autohinting and flattening components
-# would move the outlines off the pixel grid.
+# would move the outlines off the pixel grid. gftools builds a second, small
+# caps family (DotMatrix Mono SC...) of every font that has the smcp feature;
+# the small caps are in the fonts themselves, through smcp and c2sc. No .otf
+# fonts: CFF has no components, so every dot would be an outline of its own.
 GFTOOLS_CONFIG = """sources:
   - {designspace}
 outputDir: ../../fonts
 autohintTTF: false
 flattenComponents: false
 buildVariable: false
+buildSmallCap: false
+buildOTF: false
 """
 
 
@@ -184,6 +198,15 @@ class Layout:
     def group(self):
         """Sans for the proportional fonts, Mono for the monospace fonts."""
         return "Sans" if self.proportional else "Mono"
+
+    @property
+    def families(self):
+        """The groups of the families made from the layout, and whether they
+        are DotMatrix Code: the monospace layouts also make DotMatrix Code."""
+        if self.proportional:
+            return [("Sans", False)]
+
+        return [("Mono", False), ("Code", True)]
 
     @property
     def index(self):
@@ -260,7 +283,8 @@ def derive_glyph(glyph, layout):
         width = glyph.bbW + 3 if glyph.bbW != 0 else CELL_WIDTH
     else:
         offset_x = layout.scale_x * glyph.bbX
-        width = CELL_WIDTH
+        # A ligature or run head spans as many cells as its characters
+        width = max(CELL_WIDTH, glyph.advance)
 
     width *= layout.scale_x
     advance = width
@@ -331,170 +355,51 @@ def build_bdf(base, layout, base_style, path):
         bdflib.writer.write_bdf(font, handle)
 
 
-# Mark anchors
+# Anchors
 #
-# bdf2ufo places the anchors of a mark itself from the accented letters that
-# are exactly a base letter plus the mark. In DotMatrix the accented capitals
-# are redrawn (the body of the letter is squeezed to make room for the accent),
-# so none of them is, and bdf2ufo is left with no anchors. The accent is found
-# in the drawn letter instead: the mark bitmap is searched in the pixels at the
-# top (or the bottom) of the letter.
+# The anchors of the marks come from scripts/build-anchors.py, which places
+# them by rule in the pixels of the base fonts, in
+# sources/DotMatrix-<style>-anchors.yaml: x is the column of the cell (the
+# marks are drawn one cell to the left), y the row. Each layout moves the
+# columns as it moves the dots.
 
 
-def find_accent(glyph, mark, anchor_name):
-    """Find where the accent of an accented letter is drawn.
+def get_anchor_key(glyph):
+    """The custom anchor key of a glyph: its character, or its name."""
+    if glyph.codepoint < 0:
+        return glyph.name.decode()
 
-    Args:
-        glyph: The accented letter.
-        mark: The combining mark.
-        anchor_name: "top" or "bottom".
-
-    Returns:
-        The (x, y) position of the mark bitmap in the bitmap of the accented
-        letter, or None if the accent is not found. The accent is the topmost
-        (or the lowest) place of the letter where all pixels of the mark are
-        set, at most one row off the top (or bottom) of the letter. It is not
-        required to be above the base letter, as the accented capitals are
-        drawn within the height of the capitals.
-    """
-    bitmap = glyph["bitmap"].astype(bool)
-    mark_bitmap = mark["bitmap"].astype(bool)
-    height, width = bitmap.shape
-    mark_height, mark_width = mark_bitmap.shape
-
-    best = None
-    for y in range(height - mark_height + 1):
-        if anchor_name == "top" and y + mark_height < height - 1:
-            continue
-        if anchor_name == "bottom" and y > 1:
-            continue
-
-        for x in range(width - mark_width + 1):
-            if (mark_bitmap & ~bitmap[y : y + mark_height, x : x + mark_width]).any():
-                continue
-
-            # The topmost (or lowest) accent, the closest to the center
-            score = (
-                y if anchor_name == "top" else -y,
-                -abs(x + mark_width / 2 - width / 2),
-            )
-            if best is None or score > best[0]:
-                best = (score, (x, y))
-
-    return None if best is None else best[1]
+    return chr(glyph.codepoint)
 
 
-def find_accents(font, components):
-    """Find the accents of the accented letters of a font.
+def get_layout_x(glyph, layout, column):
+    """The x position, in a layout, of a column of the cell of a base glyph."""
+    _, offset_x, _, _ = derive_glyph(glyph, layout)
+
+    return offset_x + layout.scale_x * (column - glyph.bbX)
+
+
+def build_custom_anchors(base, base_anchors, layout):
+    """Build the bdf2ufo custom anchors of the .bdf font of a layout.
 
     Args:
-        font: The bdf2ufo font.
-        components: The letters bdf2ufo composes itself.
+        base: The base font, a bdflib font.
+        base_anchors: The anchors of the base font, keyed by character or glyph
+            name, in pixels of the base font.
+        layout: The layout.
 
     Returns:
-        A list of (anchor name, mark character, base character, offset of the
-        mark in the accented letter, position of the base anchor of the letter).
+        A dictionary of custom anchors, keyed by character or glyph name.
     """
-    accents = []
+    glyphs = {get_anchor_key(glyph): glyph for glyph in base.glyphs}
 
-    for glyph_name, glyph in font.glyphs.items():
-        character = glyph["character"]
-
-        if character is None or glyph_name in components:
-            continue
-
-        decomposition = unicodedata.decomposition(character).split()
-        if len(decomposition) != 2 or decomposition[0].startswith("<"):
-            continue
-
-        base_character, mark_character = (chr(int(c, 16)) for c in decomposition)
-
-        if (
-            mark_character not in MARKS
-            or MARKS[mark_character][0] not in ANCHOR_NAMES
-            or base_character in MARKS
-            or base_character not in font.names
-            or mark_character not in font.names
-        ):
-            continue
-
-        anchor_name = MARKS[mark_character][0]
-        base = font.glyphs[font.names[base_character]]
-        mark = font.glyphs[font.names[mark_character]]
-
-        position = find_accent(glyph, mark, anchor_name)
-        if position is None:
-            continue
-
-        # The offset of the mark within the accented letter
-        offset = (
-            glyph["offset"].x - mark["offset"].x + position[0],
-            glyph["offset"].y - mark["offset"].y + position[1],
-        )
-
-        # The anchor of the base letter, which the anchor of the mark is placed
-        # on: the center of the letter, and its top or bottom
-        base_anchor = (
-            base["offset"].x + base["bitmap"].shape[1] // 2,
-            base["offset"].y + (base["bitmap"].shape[0] if anchor_name == "top" else 0),
-        )
-
-        accents.append(
-            (anchor_name, mark_character, base_character, offset, base_anchor)
-        )
-
-    return accents
-
-
-def most_common(values):
-    return collections.Counter(values).most_common(1)[0][0]
-
-
-def derive_mark_anchors(path):
-    """Derive the bdf2ufo custom anchors of a .bdf font.
-
-    A mark gets a "_top" or "_bottom" anchor, and each base letter a "top" or
-    "bottom" anchor, so that the mark sits on the base letter like in the
-    accented letters of the font. The accents of the font are not all drawn at
-    the same place (the grave is one pixel to the right of the acute), so a mark
-    takes the position it has most often, and a base letter the position that
-    its marks have most often.
-
-    Args:
-        path: The .bdf file.
-
-    Returns:
-        A dictionary of custom anchors, keyed by character.
-    """
-    font = BDFFont()
-    font.load(str(path), {})
-
-    # The letters bdf2ufo composes itself get their anchors from their bitmap
-    accents = find_accents(font, build_decomposition(font))
-
-    # The anchor of each mark: where the mark sits on the center of its base
-    # letters
-    mark_positions = collections.defaultdict(list)
-    for anchor_name, mark, _, (x, y), (base_x, base_y) in accents:
-        mark_positions[anchor_name, mark].append((base_x - x, base_y - y))
-    mark_anchors = {key: most_common(values) for key, values in mark_positions.items()}
-
-    # The anchor of each base letter: where its marks sit
-    base_positions = collections.defaultdict(list)
-    for anchor_name, mark, base, (x, y), _ in accents:
-        mark_x, mark_y = mark_anchors[anchor_name, mark]
-        base_positions[anchor_name, base].append((mark_x + x, mark_y + y))
-    base_anchors = {key: most_common(values) for key, values in base_positions.items()}
-
-    custom_anchors = {}
-    for prefix, anchors in (("_", mark_anchors), ("", base_anchors)):
-        for (anchor_name, character), (x, y) in sorted(anchors.items()):
-            custom_anchors.setdefault(character, {})[prefix + anchor_name] = [
-                int(x),
-                int(y),
-            ]
-
-    return custom_anchors
+    return {
+        key: {
+            name: [get_layout_x(glyphs[key], layout, x), y]
+            for name, (x, y) in glyph_anchors.items()
+        }
+        for key, glyph_anchors in base_anchors.items()
+    }
 
 
 # bdf2ufo and gftools builder configurations
@@ -505,14 +410,16 @@ def font_key(family_name, style):
     return f"{family_name.replace(' ', '')}-{style.key}"
 
 
-def build_config(common, layout, mode, proportional, style, custom_anchors):
+def build_config(common, layout, mode, group, overlay, style, custom_anchors):
     """Build the bdf2ufo configuration of a font.
 
     Args:
         common: The configuration shared by all fonts.
         layout: The layout of its dots.
         mode: The print mode.
-        proportional: Whether the font is proportional.
+        group: The group of the family: Mono, Sans or Code.
+        overlay: The options applied on top of the shared ones, such as those
+            of DotMatrix Code, or None.
         style: The style.
         custom_anchors: The custom anchors of the .bdf font.
 
@@ -520,8 +427,10 @@ def build_config(common, layout, mode, proportional, style, custom_anchors):
         The configuration, a dictionary.
     """
     config = copy.deepcopy(common)
+    if overlay:
+        config.update(copy.deepcopy(overlay))
 
-    config["family_name"] = mode.family_name(proportional)
+    config["family_name"] = mode.family_name(group)
     config["style_name"] = style.name
     config["double_strike"] = style.double_strike
     config["random_seed"] = 2 * layout.index + (1 if style.italic else 0)
@@ -562,11 +471,19 @@ def main():
 
     with open(COMMON_CONFIG, "r", encoding="utf-8") as handle:
         common = yaml.safe_load(handle)
+    code = {}
+    for base_style in ("Regular", "Italic"):
+        with open(get_code_config_path(base_style), "r", encoding="utf-8") as handle:
+            code[base_style] = yaml.safe_load(handle)
 
     base_fonts = {}
+    base_anchors = {}
     for base_style in ("Regular", "Italic"):
         with open(BASE_DIR / f"DotMatrix-{base_style}.bdf", "rb") as handle:
             base_fonts[base_style] = bdflib.reader.read_bdf(handle)
+        anchors_path = SOURCES_DIR / f"DotMatrix-{base_style}-anchors.yaml"
+        with open(anchors_path, "r", encoding="utf-8") as handle:
+            base_anchors[base_style] = yaml.safe_load(handle)["custom_anchors"]
 
     # Remove the fonts of earlier builds
     for font_dir in BUILD_DIR.glob("DotMatrix*"):
@@ -574,13 +491,24 @@ def main():
             shutil.rmtree(font_dir)
 
     for layout in LAYOUTS:
+        if BUILD_TEST_ONLY and (layout.proportional or layout.repeat != 1):
+            continue
+
         modes = [
             mode
             for mode in MODES
-            if mode.repeat == layout.repeat and (BUILD_EMPHASIZED or not mode.emphasized)
+            if mode.repeat == layout.repeat
+            and (BUILD_EMPHASIZED or not mode.emphasized)
+            and (not BUILD_TEST_ONLY or mode.width == "")
         ]
         if not modes:
             continue
+
+        styles = [
+            style
+            for style in STYLES
+            if not BUILD_TEST_ONLY or not style.double_strike
+        ]
 
         anchors = {}
 
@@ -588,15 +516,25 @@ def main():
             path = BUILD_DIR / f"{layout.key}-{base_style}.bdf"
 
             build_bdf(base, layout, base_style, path)
-            anchors[base_style] = derive_mark_anchors(path)
+            anchors[base_style] = build_custom_anchors(
+                base, base_anchors[base_style], layout
+            )
 
-        for mode, style in itertools.product(modes, STYLES):
-            family_name = mode.family_name(layout.proportional)
+        for (group, is_code), mode, style in itertools.product(
+            layout.families, modes, styles
+        ):
+            family_name = mode.family_name(group)
             key = font_key(family_name, style)
             font_dir = BUILD_DIR / key
 
             config = build_config(
-                common, layout, mode, layout.proportional, style, anchors[style.base]
+                common,
+                layout,
+                mode,
+                group,
+                code[style.base] if is_code else None,
+                style,
+                anchors[style.base],
             )
             build_designspace(
                 config, BUILD_DIR / f"{layout.key}-{style.base}.bdf", font_dir

@@ -6,9 +6,14 @@ build/base/%.bdf: venv sources/%.kbitx
 	mkdir -p build/base
 	. venv/bin/activate; python3 scripts/kbitx2bdf.py "sources/$*.kbitx" "build/base/$*.bdf"
 
+# The mark anchors of the base fonts, placed by rule from the .kbitx sources and
+# the overrides, and the text that tests them (from the Regular)
+sources/DotMatrix-%-anchors.yaml: venv sources/DotMatrix-%.kbitx sources/DotMatrix-%-anchor-overrides.yaml scripts/build-anchors.py
+	. venv/bin/activate; python3 scripts/build-anchors.py "sources/DotMatrix-$*.kbitx" "sources/DotMatrix-$*-anchor-overrides.yaml" "sources/DotMatrix-$*-anchors.yaml" $(if $(filter Regular,$*),--test "documentation/DotMatrix-anchor-test.txt")
+
 # The .bdf fonts of the dot layouts (Mono and Sans, single and double), and the masters and the
 # gftools builder configuration of each font, made from the base .bdf fonts
-build/sources.stamp: venv build/base/DotMatrix-Regular.bdf build/base/DotMatrix-Italic.bdf sources/DotMatrix-build-config.yaml scripts/build-dotmatrix-sources.py
+build/sources.stamp: venv build/base/DotMatrix-Regular.bdf build/base/DotMatrix-Italic.bdf sources/DotMatrix-Regular-anchors.yaml sources/DotMatrix-Italic-anchors.yaml sources/DotMatrix-build-config.yaml sources/DotMatrixCode-Regular-build-config.yaml sources/DotMatrixCode-Italic-build-config.yaml scripts/build-dotmatrix-sources.py
 	. venv/bin/activate; python3 scripts/build-dotmatrix-sources.py
 	touch build/sources.stamp
 
@@ -30,7 +35,7 @@ help:
 build: build.stamp index.html
 
 images: venv build.stamp
-	. venv/bin/activate; python3 documentation/build-specimen.py
+	. venv/bin/activate; python3 documentation/build-specimen.py; python3 documentation/build-screens.py; python3 documentation/build-presentation.py
 
 venv: venv/touchfile
 

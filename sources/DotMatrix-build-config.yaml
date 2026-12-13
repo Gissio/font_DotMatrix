@@ -22,7 +22,7 @@ license_url: "https://openfontlicense.org"
 notdef_character: "\u0000"
 
 # Underline metrics, in pixel units.
-underline_position: -1
+underline_position: -3
 underline_thickness: 1
 
 # Strikeout metrics, in pixel units.
@@ -31,11 +31,11 @@ strikeout_thickness: 1
 
 # Superscript metrics: scale in em units, offset in pixel units.
 superscript_scale: [1, 0.5]
-superscript_offset: [0, 4]
+superscript_offset: [0, 2]
 
 # Subscript metrics: scale in em units, offset in pixel units.
 subscript_scale: [1, 0.5]
-subscript_offset: [0, 0]
+subscript_offset: [0, -1]
 
 # Units per em. The units per element are set per font.
 units_per_em: 2048

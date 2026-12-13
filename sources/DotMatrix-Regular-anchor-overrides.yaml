@@ -1,0 +1,60 @@
+# The anchors of DotMatrix-Regular.kbitx that replace the rules of
+# scripts/build-anchors.py, per glyph and anchor, in pixels of the base font
+# (x: column of the 12-column cell, y: row above the baseline).
+#
+# Hebrew: the points move from where the rules put them (centred on the
+# letter's pixels, at the height the points are drawn), so that no point
+# touches the letter, as two dots two columns or one row apart join:
+# - "center": dagesh (and shuruk in vav) moves into the open space of the
+#   letter, clear of its strokes; in zayin to the left of the stem, as in the
+#   traditional fonts.
+# - "bottom": the points below qof move right, clear of its descender; below
+#   final kaf, final pe and final nun left, clear of their stems. Final kaf's
+#   points can't move up into the letter, as in the traditional fonts: they
+#   would hit the dagesh of final kaf with dagesh and qamats.
+# - "top", "topLeft": the points above lamed move up above its ascender, one
+#   empty row apart, as holam would hide in the ascender's top dot.
+custom_anchors:
+  "\u05d0": # alef
+    "center": [5, 3]
+  "\u05d1": # bet
+    "center": [3, 2]
+  "\u05d2": # gimel
+    "center": [3, 2]
+  "\u05d3": # dalet
+    "center": [3, 2]
+  "\u05d5": # vav
+    "center": [3, 2]
+  "\u05d6": # zayin
+    "center": [1, 2]
+  "\u05d8": # tet
+    "center": [5, 2]
+  "\u05d9": # yod
+    "center": [3, 2]
+  "\u05da": # final kaf
+    "bottom": [2, -1]
+  "\u05dc": # lamed
+    "top": [4, 8]
+    "topLeft": [0, 8]
+  "\u05de": # mem
+    "center": [5, 2]
+  "\u05df": # final nun
+    "center": [3, 2]
+    "bottom": [1, -1]
+  "\u05e2": # ayin
+    "center": [5, 2]
+  "\u05e3": # final pe
+    "center": [5, 2]
+    "bottom": [3, -1]
+  "\u05e4": # pe
+    "center": [5, 2]
+  "\u05e5": # final tsadi
+    "center": [7, 1]
+  "\u05e6": # tsadi
+    "center": [7, 1]
+  "\u05e7": # qof
+    "bottom": [6, -1]
+  "\u05e9": # shin
+    "center": [5, 2]
+  "\u05ea": # tav
+    "center": [5, 2]

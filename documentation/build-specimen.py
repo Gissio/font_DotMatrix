@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Specimen images for DotMatrix, and the presentation image.
+# Specimen images for DotMatrix, and the photograph of a printout.
 #
 # The specimens are printouts on continuous form paper, as the Epson FX-80 would
 # have printed them: greenbar paper with tractor holes, struck in the print mode
@@ -24,11 +24,10 @@
 # little oval, its rim holds more ink than its middle, the threads of the
 # ribbon print into it, and the ink wicks out along the fibers of the paper.
 #
-# The presentation image is a macro photograph of a printout, DotMatrix-
-# Presentation.jpg: the word struck dot by dot, on greenbar paper laid as in the
-# specimens, photographed at an angle: the paper is tilted and in perspective,
-# the focus falls on the word and the lines below it are out of focus, and a
-# raking light pools on the word. The paper has fibers and the pins dimple it.
+# DotMatrix-Printout.jpg is a macro photograph of a printout: the word struck
+# dot by dot, on greenbar paper laid as in the specimens, photographed at an
+# angle: the paper is tilted and in perspective, the focus falls on the word
+# and the lines below it are out of focus, and a raking light pools on the word. The paper has fibers and the pins dimple it.
 # The photograph has a scale: a dot is 1.10 of a print row of 1/72 inch, 0.39 mm (the pins of the
 # FX-80 are 0.34 mm wide, and the ink of the ribbon spreads), and everything else is sized from it in
 # millimeters: the paper fibers, the screen of the green bars and the threads
@@ -43,7 +42,6 @@
 import argparse
 import math
 import random
-import textwrap
 import unicodedata
 from pathlib import Path
 from typing import NamedTuple
@@ -390,28 +388,66 @@ def sans_page(fonts_path):
     return group_page(fonts_path, "Sans")
 
 
-def character_set_page(fonts_path):
-    """The character set in code point order, as many characters as a line
-    holds, without the combining marks (they have no cell of their own)."""
-    font = get_font(fonts_path, "DotMatrix Mono", "Regular")
-    cmap = font.cmap
-    characters = [
-        chr(code)
-        for code in sorted(cmap)
-        if unicodedata.category(chr(code)) not in ("Mn", "Me", "Cc", "Cf", "Zs")
-    ]
+# The character set page: the font holds far more characters than a page, so
+# the page lists its scripts and blocks, a line each: the name, and the
+# characters of the block in code point order, as many as the line holds. ASCII
+# takes two lines. The page is in Condensed (17 characters per inch), the names
+# in Bold.
+CHARACTER_SET_WIDTH = "Condensed"
+CHARACTER_SET_BLOCKS = [
+    ("ASCII", [(0x21, 0x7E)]),
+    ("", []),                                   # the rest of ASCII
+    ("Latin", [(0xC0, 0x24F), (0x1E00, 0x1EFF)]),
+    ("Greek", [(0x391, 0x3FF), (0x1F00, 0x1FFF)]),
+    ("Cyrillic", [(0x410, 0x44F), (0x400, 0x40F), (0x450, 0x52F)]),
+    ("Armenian", [(0x531, 0x556), (0x561, 0x587)]),
+    ("Hebrew", [(0x5D0, 0x5F4)]),
+    ("Arrows", [(0x2190, 0x21FF)]),
+    ("Math", [(0x2200, 0x22FF)]),
+    ("Box drawing", [(0x2500, 0x257F)]),
+    ("Blocks", [(0x2580, 0x25FF)]),
+    ("Braille", [(0x2800, 0x28FF)]),
+]
 
-    width = TEXT_RIGHT - TEXT_LEFT
+
+def character_set_page(fonts_path):
+    """The character set: the count of the characters, and a line per script
+    or block, without the combining marks (they have no cell of their own)."""
+    mode = group_mode("Mono", CHARACTER_SET_WIDTH).name
+    font = get_font(fonts_path, mode, "Regular")
+    label_font = get_font(fonts_path, mode, "Bold")
+    cmap = font.cmap
+
+    def printable(ranges):
+        return [
+            chr(code)
+            for first, last in ranges
+            for code in range(first, last + 1)
+            if code in cmap
+            and unicodedata.category(chr(code)) not in ("Mn", "Me", "Cc", "Cf", "Zs")
+        ]
+
+    label_width = max(text_width(label_font, label + "  ")
+                      for label, _ in CHARACTER_SET_BLOCKS)
+    left = TEXT_LEFT + label_width
+    width = TEXT_RIGHT - left
+
     # The title counts all the characters of the font, the marks included
     lines = title_lines(fonts_path, f"{len(cmap)} characters")
 
-    line = ""
-    for character in characters:
-        if text_width(font, line + character) > width:
-            lines.append(text_line(font, line))
-            line = ""
-        line += character
-    lines.append(text_line(font, line))
+    rest = []
+    for label, ranges in CHARACTER_SET_BLOCKS:
+        characters = printable(ranges) if ranges else rest
+        line = ""
+        for character in characters:
+            if text_width(font, line + character) > width:
+                break
+            line += character
+        rest = characters[len(line):]
+        cells = [(line, font, left)]
+        if label:
+            cells.insert(0, (label, label_font, TEXT_LEFT))
+        lines.append(cells)
 
     # The title and the characters are centered on the page
     return centered(lines)
@@ -533,7 +569,7 @@ def build_page(lines, name, out_path):
 
 
 # =============================================================================
-# The presentation image
+# The photograph of the printout
 # =============================================================================
 
 MACRO_SEED = 1983
@@ -545,31 +581,33 @@ MACRO_OUTPUT = (3840, 2160)
 
 # The printout is laid flat at this size, larger than the photograph so that
 # the tilt of the paper never shows its edge
-MACRO_RENDER = (5632, 3456)
+MACRO_RENDER = (5632, 4096)
 
 # The word, set in the font of the print mode, Pica Regular. It spans MACRO_SPAN
-# of the width of the photograph, and its ink is centered on MACRO_WORD. Under it, the
-# start of the description of the font is set in small print, as the FX-80 sets
-# the body of a document: in Compressed, in lines of a page, which run off the
-# photograph. The lines start under the first letter of the word, as on a printout.
+# of the width of the photograph, and its ink is centered on MACRO_WORD. Under it, a
+# program listing in Applesoft BASIC is set in small print, as the FX-80 prints a listing: in
+# Compressed, in lines of a page, which run off the photograph. The lines start
+# under the first letter of the word, as on a printout.
 MACRO_TITLE = ("DotMatrix", "DotMatrixMonoSemiExpanded-Regular.ttf")
 MACRO_BODY = (
-    "A contemporary revival of classic 1980s dot matrix printing, faithfully "
-    "recreating the texture, rhythm, and mechanical imperfections of early "
-    "impact printers."
+    # Applesoft BASIC: the Apple II prints through the printer card in slot 1
+    '10 REM Print the listing in Elite',
+    '20 PRINT CHR$(4);"PR#1": REM the printer, in slot 1',
+    '30 PRINT CHR$(27);"M": REM Elite, 12 characters per inch',
+    '40 FOR I = 1 TO 66: PRINT L$(I): NEXT I: REM one page',
 )
 MACRO_BODY_FONT = "DotMatrixMonoCondensed-Regular.ttf"
-MACRO_BODY_COLUMNS = 70             # characters of a line of the body: a line of a page
-MACRO_BODY_LINES = 3                # two on the white lines, and one on the green below
+MACRO_BODY_LINES = 4                # one on the white lines, under an empty line, and three on the green
 MACRO_SPAN = 0.62
-MACRO_WORD = (0.42, 0.42)           # where the ink of the word is centered, of the size of
+MACRO_WORD = (0.42, 0.22)           # where the ink of the word is centered, of the size of
                                     # the photograph: the lines run off to the right
 MACRO_LINE_ROWS = 12                # print rows between baselines: 1/6 inch
 
 
 def macro_lines():
-    """The lines of the printout: the word, and its body in the small print."""
-    body = textwrap.wrap(MACRO_BODY, MACRO_BODY_COLUMNS)[:MACRO_BODY_LINES]
+    """The lines of the printout: the word, an empty line that sets it off,
+    and the listing in the small print."""
+    body = ("",) + MACRO_BODY[:MACRO_BODY_LINES]
 
     return [MACRO_TITLE] + [(line, MACRO_BODY_FONT) for line in body]
 
@@ -624,7 +662,7 @@ MACRO_F_NUMBER = 11                       # its aperture: the pupil is the focal
 MACRO_MAX_BLUR = 22                       # in pixels
 MACRO_LIGHT = (-0.55, -0.62, 0.56)        # raking light, from the top left
 MACRO_RELIEF = 1.10                       # how much the surface relief shades
-MACRO_POOL = (0.38, 0.40)                 # the pool of light, of the size of the photograph
+MACRO_POOL = (0.38, 0.22)                 # the pool of light, of the size of the photograph
 MACRO_POOL_SIZE = (0.52, 0.50)
 MACRO_POOL_DARK = 0.55                    # the light far from the pool
 MACRO_VIGNETTE = 0.14
@@ -999,7 +1037,7 @@ def camera(image, radius, rng):
 # --- The picture -------------------------------------------------------------
 
 
-def build_presentation(fonts_path, size, out_path):
+def build_printout(fonts_path, size, out_path):
     rng = np.random.default_rng(MACRO_SEED)
     width, height = MACRO_RENDER
 
@@ -1077,34 +1115,34 @@ def build_presentation(fonts_path, size, out_path):
         picture = picture.resize(size, Image.LANCZOS)
 
     out_path.mkdir(parents=True, exist_ok=True)
-    name = "DotMatrix-Presentation.jpg"
+    name = "DotMatrix-Printout.jpg"
     picture.save(out_path / name, optimize=True, quality=JPG_QUALITY)
     print(name)
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Builds the DotMatrix specimens and its presentation image."
+        description="Builds the DotMatrix specimens and the photograph of a printout."
     )
     parser.add_argument("--fonts", type=Path, default=FONTS_PATH,
                         help="the folder of the static .ttf fonts")
     parser.add_argument("--output", type=Path, default=OUT_PATH,
                         help="the folder of the images")
-    parser.add_argument("--only", choices=["specimens", "presentation"],
-                        help="build only the specimens, or only the presentation image")
+    parser.add_argument("--only", choices=["specimens", "printout"],
+                        help="build only the specimens, or only the photograph of the printout")
     parser.add_argument("--width", type=int, default=1920,
-                        help="the width of the presentation image; it is rendered at 3840")
+                        help="the width of the photograph of the printout; it is rendered at 3840")
     args = parser.parse_args()
 
     args.output.mkdir(parents=True, exist_ok=True)
 
-    if args.only != "presentation":
+    if args.only != "printout":
         pages = [mono_page, sans_page, character_set_page]
         for number, page in enumerate(pages, start=1):
             build_page(page(args.fonts), f"DotMatrix-Sample{number}.jpg", args.output)
 
     if args.only != "specimens":
-        build_presentation(
+        build_printout(
             args.fonts,
             (args.width, args.width * MACRO_OUTPUT[1] // MACRO_OUTPUT[0]),
             args.output,

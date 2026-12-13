@@ -1,16 +1,76 @@
-![Presentation](documentation/DotMatrix-Presentation.jpg)
+![A macro photograph of a screen: the word DotMatrix glowing in amber dots on a dark editor, above Rust code in DotMatrix Code with syntax colors and the -> and => ligatures](documentation/DotMatrix-Presentation.jpg)
 
 # DotMatrix
 
 **[Browse all glyphs →](https://gissio.github.io/font_DotMatrix)**
 
-**DotMatrix** is a contemporary revival of classic 1980s dot matrix printing, faithfully recreating the texture, rhythm, and mechanical imperfections of early impact printers. Inspired by the iconic Epson FX-80, it captures the distinctive look of inked pins striking paper—bringing authentic retro computing aesthetics into modern digital typography.
+**DotMatrix** is a programming font struck dot by dot. It is drawn on the grid of the 9-pin print head of the Epson FX-80, and every dot keeps the wobble of a real printout, yet it is made for the screen: it has the 0.6 em cell of the common coding fonts, characters that are easy to tell apart, programming ligatures, an italic for comments, and the box drawing, blocks, Braille and Powerline symbols of terminal programs.
 
-Designed for nostalgia-driven interfaces, ASCII/ANSI art, and coding environments, DotMatrix balances historical accuracy with practical usability. For optimal fidelity, use the font at **10 pt**, its original physical scale: a row of dots is then 1/72 inch, the spacing of the 9 pins of the print head.
+## Why DotMatrix for code
+
+* **It fits your editor.** DotMatrix Mono is 0.6 em wide, the width of the common coding fonts, and its line height is 1.2 em, so it fits the column and line settings of editors and terminals.
+* **Every character is distinct.** The zero is dotted, and a slashed zero is a feature away; one, ell, capital I and the bar all differ, and so do the quotes, the grave accent and the points.
+* **Programming ligatures.** DotMatrix Code draws operators such as `->`, `=>`, `!=`, `===`, `<=`, `::` and `|>` as one sign, and joins arrows and lines of any length. Each glyph stays in its cells, so the columns line up.
+* **An italic of its own**, drawn on the dot grid, so that comments stand apart from the code.
+* **For terminals too.** Box drawing, block elements and eighth blocks, Braille patterns, Powerline symbols and the Symbols for Legacy Computing, for prompts, progress bars, graphs and text interfaces.
+* **4,974 characters**, for code and text in Latin, Greek, Cyrillic, Armenian and Hebrew, with mathematical operators, arrows and technical symbols.
+* **The ink of a coding font.** The dots are a little bigger than the pins of the printer, as the ink of the ribbon spreads, so the strokes are continuous and Regular and Bold have the weight of fonts such as JetBrains Mono, while the dotted look stays.
+
+![A Rust program in an editor, set in DotMatrix Code: syntax colors, italic comments, and ligatures for ->, =>, <=, :: and ==](documentation/DotMatrix-Code.png)
+
+![DotMatrix Code, with ligatures off and on: arrows, comparisons, logic, comments, lines and numbers](documentation/DotMatrix-Ligatures.png)
+
+![The characters a programmer must tell apart, in DotMatrix Mono: 0Oo, 1lI|i!, 5S, 2Z, 8B, rn and m, 6b9q, points, quotes, dashes and brackets; the slashed zero, small caps, and the italic](documentation/DotMatrix-Legibility.png)
+
+![A terminal in DotMatrix Mono: a Powerline prompt, a test run, CPU bars in eighth blocks, a print queue in a box, and a Braille graph](documentation/DotMatrix-Terminal.png)
+
+## Setting up
+
+The built fonts are in `fonts/`: `ttf` for desktop applications, and `webfonts` (`.woff2`) for the web. Install the families you want, then pick **DotMatrix Code** for ligatures, or **DotMatrix Mono** for none.
+
+**VS Code** (`settings.json`). VS Code turns ligatures off unless you turn them on:
+
+```json
+{
+  "editor.fontFamily": "'DotMatrix Code', monospace",
+  "editor.fontLigatures": true,
+  "terminal.integrated.fontFamily": "DotMatrix Mono"
+}
+```
+
+For the slashed zero as well, list the features: `"editor.fontLigatures": "'calt', 'zero'"`.
+
+**JetBrains IDEs**: Settings → Editor → Font: choose DotMatrix Code and check *Enable ligatures*.
+
+**Terminals**:
+
+| Terminal         | Setting                                                   |
+| ---------------- | --------------------------------------------------------- |
+| Windows Terminal | `"font": { "face": "DotMatrix Mono" }` in the profile     |
+| Kitty            | `font_family DotMatrix Mono`                              |
+| Alacritty        | `normal = { family = "DotMatrix Mono" }` under `[font]`   |
+| WezTerm          | `config.font = wezterm.font("DotMatrix Code")`            |
+| Ghostty          | `font-family = DotMatrix Code`                            |
+
+**The web**: each style is a font of its own:
+
+```css
+@font-face {
+  font-family: "DotMatrix Code";
+  src: url("fonts/webfonts/DotMatrixCode-Regular.woff2") format("woff2");
+}
+
+code {
+  font-family: "DotMatrix Code", monospace;
+  line-height: normal;
+}
+```
+
+The line height of the fonts is 12 rows, 1.2 em: the 6 lines per inch of the printer. Editors and browsers that use the line height of the font get it without any setting.
 
 ## The fonts
 
-DotMatrix comes in two groups: **DotMatrix Mono**, the monospace fonts, and **DotMatrix Sans**, the same letters in the printer's proportional mode. Each has 6 families, one for each pitch of the printer, in 4 styles: 48 fonts in all. You pick the mode by picking the family.
+DotMatrix comes in three groups: **DotMatrix Mono**, the monospace fonts, **DotMatrix Code**, DotMatrix Mono with programming ligatures, and **DotMatrix Sans**, the same letters in the printer's proportional mode. Each has 6 families, one for each pitch of the printer, in 4 styles: 72 fonts in all. You pick the mode by picking the family.
 
 | Epson FX-80 mode    | Pitch (cpi) | Family                                 | Use it for                         |
 | ------------------- | ----------- | -------------------------------------- | ---------------------------------- |
@@ -20,67 +80,38 @@ DotMatrix comes in two groups: **DotMatrix Mono**, the monospace fonts, and **Do
 | Expanded Compressed | 8.58        | DotMatrix Mono Expanded                | Headlines and banners              |
 | Expanded Elite      | 6           | DotMatrix Mono ExtraExpanded           | Headlines and banners              |
 | Expanded Pica       | 5           | DotMatrix Mono UltraExpanded           | Headlines and banners              |
+| Ligatures           |             | **DotMatrix Code**, in the same widths | Programming, with ligatures        |
 | Proportional        |             | **DotMatrix Sans**, in the same widths | Running text that reads as typeset |
 
-The plain **DotMatrix Mono** is Elite: at 10 pt it is 0.6 em wide, the cell of the common coding fonts, so it fits the column settings of editors and terminals. The names use the width words of the OpenType width classes, as ranks rather than exact percentages.
+The plain **DotMatrix Mono** is Elite: at 10 pt it is 0.6 em wide, the cell of the common coding fonts. The names use the width words of the OpenType width classes, as ranks rather than exact percentages.
 
 The styles are Regular, Bold, Italic and Bold Italic. **Bold** is the printer's double strike: the second strike is half a row lower.
 
 ## Features
 
-* **897 characters**: the Epson FX-80 character set, DOS code pages 437 and 850, Google Fonts Latin, Greek and Cyrillic Core, and Hebrew. As on the printer, the italic styles slant the text characters, while the graphic characters (box drawing, blocks, shapes, arrows, math symbols) and the Hebrew letters stay upright.
+* **4,974 characters**:
+  * **Text**: Latin, with the Google Fonts Latin sets (Kernel, Core, Plus, Vietnamese, African, PriAfrican and Beyond); Greek, monotonic and polytonic (Greek Core, Plus and Pro); Cyrillic (Cyrillic Core, Plus and Pro); Armenian; and Hebrew, with points.
+  * **Computing**: the Epson FX-80 character set, DOS code pages 437 and 850, box drawing, block elements, Braille patterns, Powerline symbols, control pictures, OCR characters, and the Symbols for Legacy Computing with their Supplement.
+  * **Symbols**: arrows, mathematical operators, technical symbols, number forms, enclosed letters and numbers, geometric shapes, dingbats and other symbols.
+
+  As on the printer, the italic styles slant the text characters, while the graphic characters (box drawing, blocks, shapes, arrows, math symbols) and the Hebrew letters stay upright.
+* **Programming ligatures** (DotMatrix Code): operators such as `->`, `=>`, `!=`, `===`, `<=`, `::`, `|>` and `<!--` are drawn as one sign, and arrows and lines of any length (`<---->`, `|====|`, `####`) join up, through the `calt` feature, as in Tiny5 Code. Each glyph stays in its cells, so the columns line up. Turn `calt` off in your editor to see the plain characters.
+* **Slashed zero**: the zero is dotted; the `zero` feature slashes it.
+* **Small caps**: the `smcp` and `c2sc` features turn Latin and Cyrillic letters into small capitals, five rows high.
 * **Dot jitter**: subtle, controlled irregularities simulate the mechanical variance of the print head, reproducing the wobble of real dot matrix output.
 * **The ink of a coding font**: the dots are 1.10 of a row, bigger than the pins of the printer, as the ink of the ribbon spreads, so that Regular and Bold have the ink of the common coding fonts, such as JetBrains Mono. Neighbouring dots overlap a little, so the strokes are continuous and the dotted look stays.
 
-## Using the fonts
+## The printer behind it
 
-The built fonts are in `fonts/`: `ttf` and `otf` for desktop applications, and `webfonts` (`.woff2`) for the web, where each style is a font of its own:
+![A macro photograph of a printout on greenbar paper: the word DotMatrix, and an Applesoft BASIC listing in small print](documentation/DotMatrix-Printout.jpg)
 
-```css
-@font-face {
-  font-family: "DotMatrix Mono";
-  src: url("fonts/webfonts/DotMatrixMono-Regular.woff2") format("woff2");
-}
+DotMatrix began as a revival of 1980s dot matrix printing. Inspired by the Epson FX-80, it recreates the texture, rhythm and mechanical imperfections of inked pins striking paper, and it is just as much at home in retro interfaces, ASCII and ANSI art, and printouts on greenbar paper.
 
-code {
-  font-family: "DotMatrix Mono", monospace;
-  font-size: 10pt;
-  line-height: normal;
-}
-```
+For the true scale of the printer, use the font at **10 pt**: a row of dots is then 1/72 inch, the spacing of the 9 pins of the print head.
 
-The line height of the fonts is 12 rows, 1.2 em: the 6 lines per inch of the printer. Editors and browsers that use the line height of the font get it without any setting.
-
-## Samples
-
-![Sample 1](documentation/DotMatrix-Sample1.jpg)
-![Sample 2](documentation/DotMatrix-Sample2.jpg)
-![Sample 3](documentation/DotMatrix-Sample3.jpg)
-
-## Releases
-
-### 2.000
-
-* The fonts are in two groups: **DotMatrix Mono**, the monospace fonts, which were DotMatrix, and **DotMatrix Sans**, the proportional fonts, which were DotMatrix Var.
-* Corrected the pitches to those of the Epson FX-80, and gave Pica the real 1.2:1 aspect of its dots. **DotMatrix Mono** is now Elite (12 cpi, 0.6 em wide at 10 pt, the cell of the common coding fonts), which was DotMatrix SemiCondensed. Pica (10 cpi) is now **DotMatrix Mono SemiExpanded**, which was DotMatrix Expanded. Compressed (17.16 cpi) is now **DotMatrix Mono Condensed**.
-* The fonts are named by their width, not by the number of strikes. **Duo** is now Expanded, ExtraExpanded or UltraExpanded, with unchanged pitches and shapes.
-* Dropped **Duo UltraCondensed** and **Quad**, the Emphasized modes, which strike every dot twice side by side: Bold makes the text heavier.
-* The dots are 1.10 of a row, bigger than the pins of the printer, so that the ink of Regular and Bold matches the common coding fonts.
-* Regular is weight 400 and Bold is weight 700.
-* Combining marks have zero advance and attach to their base letters.
-* New specimen and presentation images, built by `documentation/build-specimen.py` (`make images`).
-* Updated bdf2ufo to 1.8.
-* The build converts the `.kbitx` sources with `scripts/kbitx2bdf.py` and runs with `make build`. Added `build-wsl.sh`.
-* Added a [glyph viewer](https://gissio.github.io/font_DotMatrix) of DotMatrix Mono Regular (`index.html`), updated by `scripts/update-index.py` on `make build`.
-* The Google Fonts description is now the article `documentation/ARTICLE.en_us.html`, updated to this release, with the specimen images.
-
-### 1.001
-
-* Updated bdf2ufo to 1.1.
-
-### 1.000
-
-* Initial release.
+![DotMatrix Mono, in its six widths, printed on greenbar paper](documentation/DotMatrix-Sample1.jpg)
+![DotMatrix Sans, in its six widths, printed on greenbar paper](documentation/DotMatrix-Sample2.jpg)
+![The character set, a line per script and block, printed on greenbar paper](documentation/DotMatrix-Sample3.jpg)
 
 ## Build
 
@@ -92,7 +123,7 @@ make build
 
 The fonts are placed in `fonts/`, and the glyph table of the glyph viewer (`index.html`) is updated from DotMatrix Mono Regular. Other targets:
 
-* `make images`: builds the specimen and presentation images in `documentation/`.
+* `make images`: builds the images in `documentation/`: the screens (`build-screens.py`), the printouts and the photograph of a printout (`build-specimen.py`), and the photograph of a screen (`build-presentation.py`).
 * `make test`: tests the fonts with fontspector.
 * `make clean`: removes the venv and the generated files.
 

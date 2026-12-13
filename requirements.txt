@@ -6,3 +6,4 @@ unicodedata2
 kbitfont
 pyyaml
 pillow
+shaperglot

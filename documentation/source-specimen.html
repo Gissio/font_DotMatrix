@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DotMatrix source specimen</title>
+<!--
+  Every glyph of a .kbitx source (sources/DotMatrix-Regular.kbitx by default),
+  read from the file itself and struck as round dots, with the same character
+  in Noto Sans beside it.
+
+  Served over http (for example `python3 -m http.server` in the repository
+  folder, then http://localhost:8000/documentation/source-specimen.html), the
+  page reads the source by itself and reads it again when you come back to the
+  tab. Opened from disk, browsers do not let it read files, so it asks for the
+  .kbitx file; Chrome and Edge then also read it again when you come back.
+
+  The Unicode blocks and names come from source-specimen-unicode.js, written by
+  build-source-specimen-unicode.py.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Sans+Hebrew&family=Noto+Sans+Math&family=Noto+Sans+Mono&family=Noto+Sans+Symbols+2&display=swap">
+<script src="source-specimen-unicode.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf7,#141716);--bar:light-dark(#e7f1e2,#1a231d);--ink:light-dark(#1c1f2b,#e9ede6);--soft:light-dark(#5d6464,#9aa39c);--rule:light-dark(#c9d6c4,#2f3a33);--hole:light-dark(#dde3da,#232a25);--new:light-dark(#d81b60,#ff6f9c);--chg:light-dark(#1f63c9,#7fa9ff);--card:light-dark(#ffffffcc,#181c1acc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:150px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+code{overflow-wrap:anywhere;font-family:"Noto Sans Mono",monospace;font-size:.92em}
+.sheet{margin-inline:34px;border-inline:1px dashed var(--rule);background:repeating-linear-gradient(var(--bg) 0 96px,var(--bar) 96px 192px);min-height:100vh}
+body::before,body::after{content:"";position:fixed;top:0;bottom:0;width:34px;background:radial-gradient(circle at 17px 12px,var(--hole) 6px,transparent 6.5px) 0 0/34px 24px repeat-y}
+body::before{left:0}body::after{right:0}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{margin:0;font-size:32px;line-height:1.05}h1 canvas{display:block;width:100%;height:auto}
+.lede{font-size:17px;max-width:70ch;margin:18px 0 0;color:var(--soft)}
+.source{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:16px;font-size:15px}
+.source b{font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:20px;padding-top:14px;border-top:1px solid var(--rule)}
+.stats b{display:block;font-size:30px;line-height:1.1;font-weight:600}.stats span{font-size:14px;color:var(--soft)}
+.stats .n b{color:var(--new)}
+button,select,input[type=search]{font:16px "Noto Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 14px}
+button{cursor:pointer;background:var(--card)}button:hover{border-color:var(--ink)}
+.open{border:2px dashed var(--rule);border-radius:10px;padding:20px;margin-top:20px;background:var(--card)}
+.open.drag{border-color:var(--new)}
+.open p{margin:0 0 12px;max-width:70ch}.open .row{display:flex;flex-wrap:wrap;gap:10px}
+.err{color:var(--new)}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);backdrop-filter:blur(8px);border-block:1px solid var(--rule)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(4vw,16px)}
+.ctl input[type=search]{flex:1 1 220px}
+.ctl label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+.ctl input[type=range]{width:120px;accent-color:var(--ink)}.ctl input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+:focus-visible{outline:2px solid var(--new);outline-offset:2px}
+.count{font-size:14px;color:var(--soft);margin-left:auto}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:0 max(4vw,16px) 10px;scrollbar-width:thin}
+.nav a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.nav a:hover{border-color:var(--ink)}
+section{padding:22px max(4vw,16px) 8px}
+section h2{font-size:22px;font-weight:600;margin:0 0 12px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+section h2 small{font-size:14px;font-weight:400;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw,84px),1fr));gap:6px}
+.g{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 4px;min-height:0;background:var(--card);border:1px solid var(--rule);border-radius:6px;cursor:pointer;font:inherit;color:inherit;text-align:center}
+.g:hover{border-color:var(--ink)}
+.g canvas{display:block;width:var(--gw,46px);height:var(--gh,85px)}
+.g .row{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:4px;padding-inline:2px}
+.g .noto{font:22px/1.2 "Noto Sans","Noto Sans Hebrew","Noto Sans Math","Noto Sans Symbols 2","Noto Sans Mono",sans-serif}
+.g .cp{font:13px "Noto Sans Mono",monospace;color:var(--soft)}
+.g.new::after,.g.changed::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--new)}
+.g.changed::after{background:var(--chg)}
+.sc{font-variant-caps:small-caps;font-feature-settings:"smcp"}
+.empty{padding:40px max(4vw,16px);font-size:17px;color:var(--soft)}
+.detail{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#0008;padding:16px}
+.panel{background:var(--bg);color:var(--ink);border-radius:10px;padding:22px;max-width:min(680px,100%);width:100%;box-shadow:0 20px 60px #0006}
+.panel h3{margin:0 0 4px;font-size:20px;font-weight:600}.panel p{margin:0 0 14px;color:var(--soft);font-size:15px}
+.panel canvas{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:var(--bar)}
+.panel .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:14px;color:var(--soft);gap:12px;flex-wrap:wrap}
+.tt{border-block:1px solid var(--rule);background:var(--card)}
+.tth{font-size:22px;font-weight:600;margin:0 0 10px}
+.tt textarea{display:block;width:100%;font:16px/1.5 "Noto Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;resize:vertical;min-height:44px}
+.ttopts{display:flex;flex-wrap:wrap;gap:4px 20px;margin:8px 0 12px;font-size:15px}
+.ttopts label{display:flex;gap:8px;align-items:center;min-height:44px}
+.ttopts input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}.ttopts input[type=range]{width:120px;accent-color:var(--ink)}
+.tt canvas{display:block;width:100%}
+.ttnoto{margin:12px 0 0;font-family:"Noto Sans","Noto Sans Hebrew","Noto Sans Math","Noto Sans Symbols 2",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px dashed var(--rule);padding-top:8px}
+.hint{font-size:14px;color:var(--soft);margin:12px 0 0;max-width:80ch}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;box-shadow:0 8px 30px #0004;max-width:calc(100% - 32px)}
+.panel .row{display:flex;gap:8px}
+@media(max-width:600px){.sheet{margin-inline:0;border:0}body::before,body::after{display:none}.count{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:no-preference){.g{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header class="band"><div class="wrap">
+  <h1><span id="h1text">DotMatrix source specimen</span><canvas id="title" height="10" style="width:100%" aria-hidden="true" hidden></canvas></h1>
+  <p class="lede">Every glyph of a <code>.kbitx</code> source, read from the file itself and struck as round dots on columns 0.5 of a row wide, the way DotMatrix Mono prints them (Elite, 12 cpi). Beside each one, the same character in Noto Sans. Click a glyph to copy its character; double-click it to see it large.</p>
+  <div class="source">
+    <span id="status">Reading <code>sources/DotMatrix-Regular.kbitx</code>…</span>
+    <select id="style" aria-label="Source" hidden>
+      <option value="../sources/DotMatrix-Regular.kbitx">Regular</option>
+      <option value="../sources/DotMatrix-Italic.kbitx">Italic</option>
+    </select>
+    <button id="reload" hidden>Read again</button>
+  </div>
+  <div class="open" id="open" hidden>
+    <p id="openwhy"></p>
+    <p>Choose <code>sources/DotMatrix-Regular.kbitx</code> (or any <code>.kbitx</code> file), or drop it on this page. To have the page read it by itself, run <code>python3 -m http.server</code> in the repository folder and open <code>http://localhost:8000/documentation/source-specimen.html</code>.</p>
+    <div class="row"><button id="pick">Open .kbitx file</button><button id="again" hidden></button></div>
+    <input type="file" id="file" accept=".kbitx" hidden>
+  </div>
+  <div class="stats" id="stats" hidden></div>
+</div></header>
+<div class="band tt" id="tt" hidden><div class="wrap">
+  <h2 class="tth">Type test</h2>
+  <textarea id="ttin" rows="3" spellcheck="false" aria-label="Text to test"></textarea>
+  <div class="ttopts">
+    <label><input type="checkbox" id="ttsc"> Small caps</label>
+    <label>Size <input type="range" id="ttz" min="2" max="9" step="1" value="4"></label>
+    <label>Line height <input type="range" id="ttlh" min="8" max="20" step="1" value="12"> <output id="ttlhv" for="ttlh"></output></label>
+    <label><input type="checkbox" id="ttnotoon" checked> Noto Sans below</label>
+  </div>
+  <canvas id="ttc" aria-label="The text in DotMatrix"></canvas>
+  <p class="ttnoto" id="ttnoto"></p>
+  <p class="hint">Set as DotMatrix Mono (Elite, 12 cpi), 12 columns a character. The line height is in rows of 1/72 inch: the fonts use 12 rows (6 lines per inch), and the FX-80 can also space lines 9 rows apart (8 lines per inch). A combining mark without a precomposed glyph is placed by the anchor rule of the build (above or below the middle of the letter), so it lands about where the built font puts it.</p>
+</div></div>
+<div class="bar" id="bar" hidden>
+  <div class="ctl">
+    <input type="search" id="q" placeholder="Search: character, U+01C4, or name" aria-label="Search glyphs">
+    <select id="f" aria-label="Show">
+      <option value="">All glyphs</option>
+      <option value="changed">Changed since the previous read</option>
+    </select>
+    <label>Size <input type="range" id="z" min="3" max="8" step="1" value="5"></label>
+    <label><input type="checkbox" id="gd" checked> Guides</label>
+    <span class="count" id="count"></span>
+  </div>
+  <nav class="nav" id="nav" aria-label="Unicode blocks"></nav>
+</div>
+<main id="main"></main>
+</div>
+<div class="detail" id="detail" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dt">
+    <h3 id="dt"></h3><p id="dn"></p>
+    <canvas id="dc" width="640" height="300"></canvas>
+    <div class="foot"><span>Left: the source glyph, guides at baseline, x-height and cap height. Right: Noto Sans at the same em.</span><span class="row"><button id="dcopy">Copy</button><button id="dx">Close</button></span></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+{
+// CW: the column width, in rows, of Elite (12 cpi), the plain DotMatrix Mono: Pica's 0.6 (72/120) times 10/12.
+// R: the dot radius, in rows: the dots are 1.10 of a row across.
+const TOP = 13, BOT = -3, ROWS = TOP - BOT + 1, COLS = 13, CW = 0.5, R = 0.55;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
+const hex = c => c.toString(16).toUpperCase().padStart(4, "0");
+const NOTO = '"Noto Sans","Noto Sans Hebrew","Noto Sans Math","Noto Sans Symbols 2","Noto Sans Mono",sans-serif';
+// Named glyphs (small caps) whose base name is not uniXXXX or a single letter
+const NAMED = {ae: "æ", oe: "œ", eth: "ð", thorn: "þ", germandbls: "ß", hbar: "ħ", ldot: "ŀ", lslash: "ł", florin: "ƒ", dotlessi: "ı", dotlessj: "ȷ"};
+const U = window.SPECIMEN_UNICODE || {blocks: [], names: ""};
+const NAMES = new Map();
+for (const line of U.names.split("\n")) { const i = line.indexOf(" "); if (i > 0) NAMES.set(parseInt(line.slice(0, i), 16), line.slice(i + 1)); }
+let glyphs = [], byCp = new Map(), rp = 5, previous = null, mode = "url", handle = null, lastText = null, sourceLabel = "";
+const probe = document.createElement("i"); probe.hidden = true; document.body.append(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+
+function blockOf(cp) {
+  let lo = 0, hi = U.blocks.length - 1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1, b = U.blocks[mid]; if (cp < b[0]) hi = mid - 1; else if (cp > b[1]) lo = mid + 1; else return b[2]; }
+  return "No block";
+}
+// The bitmap of a <g> element: base64 of two uleb128 numbers (height, width) and run-length coded pixels, as kbitfont writes them
+function decodeBitmap(d, x0, y0, dx) {
+  if (!d) return [];
+  const bin = atob(d + "=".repeat((4 - d.length % 4) % 4));
+  let p = 0;
+  const byte = () => { if (p >= bin.length) throw new Error("bitmap data ends early"); return bin.charCodeAt(p++); };
+  const uleb = () => { let v = 0; for (let s = 0; s < 35; s += 7) { const b = byte(); v |= (b & 0x7f) << s; if (!(b & 0x80)) return v; } throw new Error("bad uleb128"); };
+  const h = uleb(), w = uleb(), pts = [];
+  let count = 0, color = null;
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+    if (count <= 0) {
+      const b = byte(), type = b & 0xc0;
+      count = b & 0x1f; if (b & 0x20) count <<= 5;
+      color = type === 0 ? 0 : type === 0x40 ? 255 : type === 0x80 ? byte() : null;
+    }
+    count--;
+    if ((color !== null ? color : byte()) >= 0x80) pts.push([x0 + c + dx, y0 - r]);
+  }
+  return pts;
+}
+const unxml = s => s.replace(/&(lt|gt|quot|apos|amp);/g, (_, e) => ({lt: "<", gt: ">", quot: '"', apos: "'", amp: "&"})[e]);
+function parseKbitx(text) {
+  if (!/<kbits[\s>]/.test(text)) throw new Error("this is not a .kbitx file");
+  const font = (/<name id="4" value="([^"]*)"/.exec(text) || [])[1];
+  const out = [];
+  for (const m of text.matchAll(/<g\s([^>]*?)\/?>/g)) {
+    const a = {};
+    for (const [, k, v] of m[1].matchAll(/(\w+)="([^"]*)"/g)) a[k] = unxml(v);
+    const mark = +a.w === 0 && a.u !== undefined && +a.u !== 0;
+    const g = {d: a.d || "", m: mark, s: ""};
+    g.pts = decodeBitmap(g.d, +a.x || 0, +a.y || 0, mark ? 12 : 0);
+    if (a.u !== undefined) {
+      g.c = +a.u; g.n = NAMES.get(g.c) || (g.c === 0 ? "notdef" : ""); g.b = blockOf(g.c);
+    } else {
+      g.g = a.n;
+      const base = a.n.replace(/\.sc$/, "");
+      const ch = /^uni[0-9A-F]{4,6}$/.test(base) ? String.fromCodePoint(parseInt(base.slice(3), 16)) : NAMED[base] || ([...base].length === 1 ? base : "");
+      g.k = ch;
+      g.n = a.n.endsWith(".sc") ? "small capital " + (ch ? (NAMES.get(ch.codePointAt(0)) || ch).toLowerCase() : base) : a.n;
+      g.b = a.n.endsWith(".sc") ? "Small caps (named glyphs)" : "Named glyphs";
+    }
+    out.push(g);
+  }
+  if (!out.length) throw new Error("no glyphs found");
+  return {font: font ? unxml(font) : "", glyphs: out};
+}
+const keyOf = g => g.g !== undefined ? "n:" + g.g : "u:" + g.c;
+
+// Copying
+let toastTimer = 0, detailGlyph = null;
+function toast(text) {
+  const t = $("toast"); t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 1600);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.append(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  ta.remove();
+  return ok;
+}
+async function copyGlyph(g) {
+  const text = g.g !== undefined ? g.k : g.c ? String.fromCodePoint(g.c) : "";
+  if (!text) return toast("This glyph has no character to copy");
+  const shown = (g.m ? "◌" : "") + text + "  " + [...text].map(ch => "U+" + hex(ch.codePointAt(0))).join(" ");
+  toast(await copyText(text) ? "Copied " + shown : "The browser did not allow copying");
+}
+
+// Type test: the text set in the glyphs of the source, as DotMatrix Mono sets it
+let scByChar = new Map();
+const TT_KEY = "dotmatrix-source-specimen-text", TT_LH_KEY = "dotmatrix-source-specimen-line-height", BASE = 10;
+const TT_DEFAULT = "Sphinx of black quartz, judge my vow.\nTiếng Việt: Đặng Thị Ngọc Ánh, ữ ở ặ ẫ.\nŁódź · Žluťoučký kůň · Ĳsselmeer · Ελληνικά · Кириллица";
+function isMark(cp) { const g = byCp.get(cp); return g ? g.m : /\p{M}/u.test(String.fromCodePoint(cp)); }
+function bbox(pts) {
+  let x0 = Infinity, x1 = -Infinity, h0 = Infinity, h1 = -Infinity;
+  for (const [c, h] of pts) { x0 = Math.min(x0, c); x1 = Math.max(x1, c); h0 = Math.min(h0, h); h1 = Math.max(h1, h); }
+  return {x0, x1, h0, h1};
+}
+// The base glyph of a character, or null; small caps take the .sc glyph, or the .sc glyph of the base letter plus the marks
+function baseGlyph(ch, sc) {
+  if (sc && scByChar.has(ch)) return {g: scByChar.get(ch), marks: []};
+  const g = byCp.get(ch.codePointAt(0));
+  const nfd = [...ch.normalize("NFD")];
+  if (sc && nfd.length > 1 && scByChar.has(nfd[0])) return {g: scByChar.get(nfd[0]), marks: nfd.slice(1).map(m => m.codePointAt(0))};
+  if (g) return {g, marks: []};
+  if (nfd.length > 1 && byCp.has(nfd[0].codePointAt(0))) return {g: byCp.get(nfd[0].codePointAt(0)), marks: nfd.slice(1).map(m => m.codePointAt(0))};
+  return null;
+}
+// Marks are drawn for a top anchor at (4, 6) and a bottom anchor at (4, -1); the anchors of a letter are by the build's rule:
+// above or below the middle of its dots, one row out
+function cellPoints(ch, marks, sc) {
+  const found = baseGlyph(ch, sc);
+  const base = found ? found.g : byCp.get(0);
+  let pts = base ? base.pts.slice() : [];
+  const all = (found ? found.marks : []).concat(marks);
+  if (!all.length) return pts;
+  const b = pts.length ? bbox(pts) : {x0: 0, x1: 8, h0: 1, h1: 5};
+  const mid = b.x0 + Math.floor((b.x1 - b.x0 + 1) / 2);
+  let top = b.h1 + 1, bottom = b.h0 - 2;
+  for (const cp of all) {
+    const m = byCp.get(cp);
+    if (!m) continue;
+    const below = (cp >= 0x316 && cp <= 0x333 && cp !== 0x31B) || cp === 0x345;
+    const dy = cp === 0x31B ? 0 : below ? bottom + 1 : top - 6, dx = cp === 0x31B ? 0 : mid - 4;
+    const placed = m.pts.map(([c, h]) => [c + dx, h + dy]);
+    pts = pts.concat(placed);
+    if (cp === 0x31B || !placed.length) continue;
+    const pb = bbox(placed);
+    if (below) bottom = pb.h0 - 2; else top = pb.h1 + 1;
+  }
+  return pts;
+}
+function layoutTest(text, sc, perLine) {
+  const lines = [];
+  for (const para of text.normalize("NFC").split("\n")) {
+    const cells = [];
+    for (const ch of para) {
+      const cp = ch.codePointAt(0);
+      if (cells.length && isMark(cp)) cells[cells.length - 1].marks.push(cp);
+      else cells.push({ch, marks: []});
+    }
+    // Wrap at spaces where possible
+    let line = [];
+    for (const cell of cells) {
+      line.push(cell);
+      if (line.length > perLine) {
+        const space = line.map(c => c.ch).lastIndexOf(" ");
+        const cut = space > 0 ? space : perLine;
+        lines.push(line.slice(0, cut));
+        line = line.slice(space > 0 ? cut + 1 : cut);
+      }
+    }
+    lines.push(line);
+  }
+  return lines.map(l => l.map(c => cellPoints(c.ch, c.marks, sc)));
+}
+function drawTest() {
+  if ($("tt").hidden) return;
+  const text = $("ttin").value, sc = $("ttsc").checked, p = +$("ttz").value, LINE = +$("ttlh").value;
+  $("ttlhv").textContent = `${LINE} rows (${+(72 / LINE).toFixed(2)} lpi)`;
+  const cv = $("ttc"), w = cv.parentElement.clientWidth, cell = 12 * CW * p;
+  const lines = layoutTest(text, sc, Math.max(1, Math.floor(w / cell)));
+  const h = Math.max(1, lines.length) * LINE * p + 4 * p;
+  const ctx = sizeCanvas(cv, w, h);
+  cv.style.width = "100%";
+  const ink = css("--ink");
+  lines.forEach((line, i) => line.forEach((pts, j) => paintDots(ctx, pts, j * cell, (i * LINE + BASE - TOP + 3.5) * p, p, ink)));
+  const noto = $("ttnoto");
+  noto.hidden = !$("ttnotoon").checked;
+  noto.textContent = text;
+  noto.classList.toggle("sc", sc);
+  noto.style.fontSize = (10 * p) + "px"; noto.style.lineHeight = (LINE * p) + "px";
+}
+
+function jitter(c, h) { const s = Math.sin(c * 12.9898 + h * 78.233) * 43758.5453; return (s - Math.floor(s)) - 0.5; }
+function paintDots(ctx, pts, ox, oy, p, ink) {
+  ctx.fillStyle = ink; ctx.beginPath();
+  for (const [c, h] of pts) {
+    const x = ox + (c + 0.5) * CW * p + jitter(c, h) * 0.06 * p, y = oy + (TOP - h + 0.5) * p + jitter(h, c) * 0.06 * p;
+    ctx.moveTo(x + R * p, y); ctx.arc(x, y, R * p, 0, Math.PI * 2);
+  }
+  ctx.fill();
+}
+function guides(ctx, w, oy, p, col) {
+  ctx.strokeStyle = col; ctx.lineWidth = 1;
+  for (const h of [0, 5, 7]) { const y = Math.round(oy + (TOP - h) * p) + 0.5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+}
+function sizeCanvas(cv, w, h) {
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  cv.style.width = w + "px"; cv.style.height = h + "px";
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return ctx;
+}
+const drawKey = () => rp + ($("gd").checked ? "g" : "");
+function drawCell(cv) {
+  const g = glyphs[cv.dataset.i], pad = rp * 0.7, w = COLS * CW * rp + pad * 2, h = ROWS * rp;
+  const ctx = sizeCanvas(cv, w, h);
+  if ($("gd").checked) guides(ctx, w, 0, rp, css("--rule"));
+  if (g.m && byCp.has(0x25CC)) paintDots(ctx, byCp.get(0x25CC).pts, pad, 0, rp, css("--rule"));
+  paintDots(ctx, g.pts, pad, 0, rp, css("--ink"));
+  cv.dataset.done = drawKey();
+}
+const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && e.target.dataset.done !== drawKey()) drawCell(e.target); }, {rootMargin: "600px"});
+function redrawAll() {
+  document.querySelectorAll(".g canvas").forEach(cv => { cv.dataset.done = ""; io.unobserve(cv); io.observe(cv); });
+  drawTitle(); drawTest();
+}
+const notoText = g => g.k !== undefined ? g.k : (g.m ? "◌" : "") + (g.c ? String.fromCodePoint(g.c) : "");
+function drawTitle(text) {
+  const cv = $("title");
+  text = text || cv.dataset.text || "";
+  cv.dataset.text = text;
+  const chars = [...text].filter(ch => byCp.has(ch.codePointAt(0)));
+  cv.hidden = !chars.length; $("h1text").hidden = !!chars.length;
+  if (!chars.length) return;
+  const w = cv.parentElement.clientWidth || 600, p = Math.min(w / ([...text].length * 12 * CW + 1), 14), h = 11 * p;
+  const ctx = sizeCanvas(cv, w, h);
+  cv.style.width = "100%"; cv.style.height = "auto";
+  [...text].forEach((ch, i) => { const g = byCp.get(ch.codePointAt(0)); if (g) paintDots(ctx, g.pts, (i * 12 * CW + 0.5) * p, -(TOP - 8) * p, p, css("--ink")); });
+}
+function setCell() {
+  const st = document.documentElement.style;
+  st.setProperty("--cw", Math.max(84, Math.ceil(COLS * CW * rp + rp * 1.4 + 12)) + "px");
+  st.setProperty("--gw", (COLS * CW * rp + rp * 1.4) + "px"); st.setProperty("--gh", (ROWS * rp) + "px");
+}
+function render(font, compared) {
+  const blocks = new Map();
+  glyphs.forEach((g, i) => { g.i = i; if (!blocks.has(g.b)) blocks.set(g.b, []); blocks.get(g.b).push(g); });
+  let ids = 0;
+  $("main").innerHTML = [...blocks].map(([b, list]) => {
+    const cells = list.map(g => {
+      const label = g.g !== undefined ? g.g : "U+" + hex(g.c);
+      return `<button class="g ${g.s}" data-i="${g.i}" title="${esc(label + " " + g.n + " (click to copy, double-click to enlarge)")}"><canvas data-i="${g.i}" aria-hidden="true"></canvas><span class="row"><span class="noto${g.g !== undefined ? " sc" : ""}">${esc(notoText(g))}</span><span class="cp">${esc(g.g !== undefined ? g.g.replace(/\.sc$/, "") : hex(g.c))}</span></span></button>`;
+    }).join("");
+    return `<section id="b-${++ids}"><h2>${esc(b)} <small>${list.length} glyphs</small></h2><div class="grid">${cells}</div></section>`;
+  }).join("") + `<p class="empty" id="none" hidden>No glyph matches.</p>`;
+  $("nav").innerHTML = [...blocks.keys()].map((b, i) => `<a href="#b-${i + 1}">${esc(b)}</a>`).join("");
+  document.querySelectorAll(".g canvas").forEach(cv => io.observe(cv));
+  const changed = glyphs.filter(g => g.s).length;
+  $("stats").innerHTML = `<div><b>${glyphs.length.toLocaleString()}</b><span>glyphs</span></div><div><b>${blocks.size}</b><span>blocks</span></div>` +
+    (compared ? `<div class="n"><b>${changed}</b><span>new or changed since the previous read</span></div>` : "");
+  $("stats").hidden = false; $("bar").hidden = false;
+  setCell(); filter(); drawTitle(font || "DotMatrix");
+  $("tt").hidden = false; drawTest();
+}
+function filter() {
+  const q = $("q").value.trim(), f = $("f").value, ql = q.toLowerCase();
+  const hx = /^(u\+|0x)?([0-9a-f]{2,6})$/i.exec(q);
+  let shown = 0;
+  document.querySelectorAll(".g").forEach(el => {
+    const g = glyphs[el.dataset.i];
+    let ok = !f || !!g.s;
+    if (ok && q) ok = (g.c !== undefined && String.fromCodePoint(g.c) === q) || g.k === q || (hx && g.c === parseInt(hx[2], 16)) || g.n.toLowerCase().includes(ql) || (g.g || "").toLowerCase().includes(ql);
+    el.hidden = !ok; if (ok) shown++;
+  });
+  document.querySelectorAll("main section").forEach(s => { s.hidden = !s.querySelector(".g:not([hidden])"); });
+  document.querySelectorAll("#nav a").forEach(a => { a.hidden = $(a.getAttribute("href").slice(1)).hidden; });
+  $("none").hidden = shown > 0;
+  $("count").textContent = `${shown.toLocaleString()} of ${glyphs.length.toLocaleString()} shown`;
+}
+function openDetail(g) {
+  detailGlyph = g;
+  $("dt").textContent = (g.g !== undefined ? g.g : "U+" + hex(g.c) + "  " + String.fromCodePoint(g.c)) + (g.s ? `  (${g.s} since the previous read)` : "");
+  $("dn").textContent = (g.n || "no name").toLowerCase() + " · " + g.b;
+  $("detail").hidden = false;
+  const cv = $("dc"), w = cv.parentElement.clientWidth - 44, p = Math.min(w / 18, 16), h = ROWS * p;
+  const ctx = sizeCanvas(cv, w, h);
+  cv.style.width = "100%"; cv.style.height = "auto";
+  const ox = w * 0.25 - 6 * CW * p;
+  guides(ctx, w, 0, p, css("--rule"));
+  if (g.m && byCp.has(0x25CC)) paintDots(ctx, byCp.get(0x25CC).pts, ox, 0, p, css("--rule"));
+  paintDots(ctx, g.pts, ox, 0, p, css("--ink"));
+  ctx.fillStyle = css("--ink"); ctx.font = `${g.g !== undefined ? "small-caps " : ""}${(10 * p).toFixed(1)}px ${NOTO}`;
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(notoText(g), w * 0.72, TOP * p);
+  $("dx").focus();
+}
+
+// Reading the source
+function accept(text, label) {
+  if (text === lastText && label === sourceLabel) { setStatus(label, false); return; }
+  const parsed = parseKbitx(text);
+  const before = label === sourceLabel ? previous : null;
+  if (before) for (const g of parsed.glyphs) { const old = before.get(keyOf(g)); g.s = old === undefined ? "new" : old !== g.d ? "changed" : ""; }
+  previous = new Map(parsed.glyphs.map(g => [keyOf(g), g.d]));
+  glyphs = parsed.glyphs; byCp = new Map(glyphs.filter(g => g.c !== undefined).map(g => [g.c, g]));
+  scByChar = new Map(glyphs.filter(g => g.g !== undefined && g.g.endsWith(".sc") && g.k).map(g => [g.k, g]));
+  lastText = text; sourceLabel = label;
+  $("open").hidden = true;
+  render(parsed.font, !!before);
+  setStatus(label, true);
+}
+function setStatus(label, changed) {
+  const t = new Date().toLocaleTimeString();
+  $("status").innerHTML = `<b>${esc(label)}</b> · read at ${esc(t)}${changed ? "" : " (unchanged)"}`;
+  $("reload").hidden = mode === "file";
+  $("style").hidden = mode !== "url";
+}
+function showOpen(why) {
+  $("open").hidden = false;
+  $("openwhy").innerHTML = why;
+  $("status").textContent = glyphs.length ? $("status").textContent : "No source read yet.";
+}
+async function read(quiet) {
+  try {
+    if (mode === "url") {
+      const url = $("style").value, r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"});
+      if (!r.ok) throw new Error(`the server answered ${r.status}`);
+      accept(await r.text(), url.replace(/^\.\.\//, ""));
+    } else if (mode === "handle") {
+      const file = await handle.getFile();
+      accept(await file.text(), file.name);
+    }
+  } catch (err) {
+    if (mode === "url" && !glyphs.length) {
+      mode = "file";
+      showOpen(location.protocol === "file:" ? "This page is open from disk, and browsers do not let such pages read files by themselves." : `<span class="err">The page could not read <code>${esc($("style").value)}</code>: ${esc(err.message)}.</span>`);
+    } else if (!quiet) {
+      $("status").innerHTML = `<span class="err">Could not read the source: ${esc(err.message)}.</span>`;
+    }
+  }
+}
+async function openFile(file) {
+  try { accept(await file.text(), file.name); } catch (err) { showOpen(`<span class="err">${esc(file.name)}: ${esc(err.message)}.</span>`); }
+}
+// Chrome and Edge: keep a handle to the file, and remember it for the next visit
+const idb = (op, value) => new Promise(resolve => {
+  try {
+    const req = indexedDB.open("dotmatrix-source-specimen", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onerror = () => resolve(null);
+    req.onsuccess = () => {
+      const tx = req.result.transaction("kv", op === "get" ? "readonly" : "readwrite"), st = tx.objectStore("kv");
+      const r = op === "get" ? st.get("handle") : st.put(value, "handle");
+      r.onsuccess = () => resolve(r.result); r.onerror = () => resolve(null);
+    };
+  } catch { resolve(null); }
+});
+async function useHandle(h) {
+  if (h.queryPermission && await h.queryPermission({mode: "read"}) !== "granted" && await h.requestPermission({mode: "read"}) !== "granted") return;
+  handle = h; mode = "handle"; idb("put", h);
+  await read();
+}
+$("pick").addEventListener("click", async () => {
+  if (window.showOpenFilePicker) {
+    try { const [h] = await showOpenFilePicker({types: [{description: "kbitx font", accept: {"text/xml": [".kbitx"]}}]}); await useHandle(h); }
+    catch (err) { if (err.name !== "AbortError") showOpen(`<span class="err">${esc(err.message)}</span>`); }
+  } else $("file").click();
+});
+$("file").addEventListener("change", () => { const f = $("file").files[0]; if (f) { mode = "file"; openFile(f); } });
+$("again").addEventListener("click", async () => { const h = await idb("get"); if (h) await useHandle(h); });
+$("reload").addEventListener("click", () => read());
+$("style").addEventListener("change", () => read());
+const drop = $("open");
+document.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("drag"); });
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) drop.classList.remove("drag"); });
+document.addEventListener("drop", async e => {
+  e.preventDefault(); drop.classList.remove("drag");
+  const item = [...e.dataTransfer.items].find(i => i.kind === "file");
+  if (!item) return;
+  const h = item.getAsFileSystemHandle ? await item.getAsFileSystemHandle() : null;
+  if (h && h.kind === "file") await useHandle(h); else { mode = "file"; openFile(item.getAsFile()); }
+});
+// Read the source again when coming back to the tab, as after editing it
+const refresh = () => { if (document.visibilityState === "visible" && (mode === "url" || mode === "handle") && glyphs.length) read(true); };
+document.addEventListener("visibilitychange", refresh);
+window.addEventListener("focus", refresh);
+
+$("main").addEventListener("click", e => { const b = e.target.closest(".g"); if (b) copyGlyph(glyphs[b.dataset.i]); });
+$("main").addEventListener("dblclick", e => { const b = e.target.closest(".g"); if (b) openDetail(glyphs[b.dataset.i]); });
+$("dcopy").addEventListener("click", () => { if (detailGlyph) copyGlyph(detailGlyph); });
+try { $("ttin").value = localStorage.getItem(TT_KEY) ?? TT_DEFAULT; } catch { $("ttin").value = TT_DEFAULT; }
+$("ttin").addEventListener("input", () => { try { localStorage.setItem(TT_KEY, $("ttin").value); } catch {} drawTest(); });
+try { const lh = localStorage.getItem(TT_LH_KEY); if (lh !== null) $("ttlh").value = lh; } catch {}
+$("ttlh").addEventListener("input", () => { try { localStorage.setItem(TT_LH_KEY, $("ttlh").value); } catch {} drawTest(); });
+for (const id of ["ttsc", "ttz", "ttnotoon"]) $(id).addEventListener("input", drawTest);
+const testObserver = new ResizeObserver(() => drawTest()); testObserver.observe($("ttc").parentElement);
+$("dx").addEventListener("click", () => { $("detail").hidden = true; });
+$("detail").addEventListener("click", e => { if (e.target.id === "detail") $("detail").hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("detail").hidden = true; });
+$("q").addEventListener("input", filter);
+$("f").addEventListener("change", filter);
+$("z").addEventListener("input", () => { rp = +$("z").value; setCell(); redrawAll(); });
+$("gd").addEventListener("change", redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll);
+const titleObserver = new ResizeObserver(() => drawTitle()); titleObserver.observe($("title").parentElement);
+
+(async () => {
+  if (location.protocol !== "file:") return read();
+  mode = "file";
+  showOpen("This page is open from disk, and browsers do not let such pages read files by themselves.");
+  const h = window.showOpenFilePicker && await idb("get");
+  if (h) { $("again").textContent = `Open ${h.name} again`; $("again").hidden = false; }
+})();
+}
+</script>
+</body>
+</html>

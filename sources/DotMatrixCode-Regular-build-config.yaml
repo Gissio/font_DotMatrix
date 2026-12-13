@@ -1,0 +1,17 @@
+# ---
+# DotMatrix Code Regular: DotMatrix Mono with programming ligatures, made from
+# sources/DotMatrix-Regular.kbitx.
+#
+# This file is applied on top of DotMatrix-build-config.yaml, which holds all
+# other options, for the DotMatrix Code fonts made from DotMatrix-Regular.kbitx
+# (Regular and Bold, in every width), as Tiny5Code-build-config.yaml is
+# applied on top of Tiny5Mono-build-config.yaml. Tiny5 Mono has one source;
+# DotMatrix has one per style, so DotMatrix Code has one file per source.
+# scripts/build-dotmatrix-sources.py sets the family names (DotMatrix Code,
+# DotMatrix Code Condensed...) and the options that differ between fonts.
+# ---
+
+# Whether to add the ligatures, run pieces and numeric forms (unencoded glyphs
+# named like "exclam_equal.liga", "hyphen_middle.seq" and "x.num") and their
+# calt feature.
+ligatures: true
