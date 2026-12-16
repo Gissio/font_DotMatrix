@@ -73,7 +73,7 @@ rsync -a --delete \
 
 if [ -z "${BUILD_CPUS:-}" ]; then
     available_mb=$(awk '/MemAvailable/ { print int($2 / 1024) }' /proc/meminfo)
-    BUILD_CPUS=$(( available_mb / 3000 - 2 ))
+    BUILD_CPUS=$(( available_mb / 1000 - 2 ))
 fi
 if [ "$BUILD_CPUS" -lt 1 ]; then
     BUILD_CPUS=1

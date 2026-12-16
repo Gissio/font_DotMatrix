@@ -13,7 +13,7 @@
 * **Programming ligatures.** DotMatrix Code draws operators such as `->`, `=>`, `!=`, `===`, `<=`, `::` and `|>` as one sign, and joins arrows and lines of any length. Each glyph stays in its cells, so the columns line up.
 * **An italic of its own**, drawn on the dot grid, so that comments stand apart from the code.
 * **For terminals too.** Box drawing, block elements and eighth blocks, Braille patterns, Powerline symbols and the Symbols for Legacy Computing, for prompts, progress bars, graphs and text interfaces.
-* **4,974 characters**, for code and text in Latin, Greek, Cyrillic, Armenian and Hebrew, with mathematical operators, arrows and technical symbols.
+* **4,918 characters**, for code and text in Latin, Greek, Cyrillic, Armenian and Hebrew, with mathematical operators, arrows and technical symbols.
 * **The ink of a coding font.** The dots are a little bigger than the pins of the printer, as the ink of the ribbon spreads, so the strokes are continuous and Regular and Bold have the weight of fonts such as JetBrains Mono, while the dotted look stays.
 
 ![A Rust program in an editor, set in DotMatrix Code: syntax colors, italic comments, and ligatures for ->, =>, <=, :: and ==](documentation/DotMatrix-Code.png)
@@ -89,7 +89,7 @@ The styles are Regular, Bold, Italic and Bold Italic. **Bold** is the printer's 
 
 ## Features
 
-* **4,974 characters**:
+* **4,918 characters**:
   * **Text**: Latin, with the Google Fonts Latin sets (Kernel, Core, Plus, Vietnamese, African, PriAfrican and Beyond); Greek, monotonic and polytonic (Greek Core, Plus and Pro); Cyrillic (Cyrillic Core, Plus and Pro); Armenian; and Hebrew, with points.
   * **Computing**: the Epson FX-80 character set, DOS code pages 437 and 850, box drawing, block elements, Braille patterns, Powerline symbols, control pictures, OCR characters, and the Symbols for Legacy Computing with their Supplement.
   * **Symbols**: arrows, mathematical operators, technical symbols, number forms, enclosed letters and numbers, geometric shapes, dingbats and other symbols.
