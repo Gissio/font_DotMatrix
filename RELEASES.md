@@ -10,7 +10,7 @@
 * Regular is weight 400 and Bold is weight 700.
 * Combining marks have zero advance and attach to their base letters.
 * The mark anchors are placed by rule from the `.kbitx` sources (`scripts/build-anchors.py`), so that the marks attach to every letter in the strings Shaperglot checks. `tests/DotMatrix-anchor-test.txt` shows every anchor, to check them in a font viewer such as FontDrop!.
-* New specimen and presentation images, built by `documentation/build-specimen.py` (`make images`).
+* New specimen and presentation images, built by `documentation/build-images.py` (`make images`).
 * Updated bdf2ufo to 1.9.2.
 * The build converts the `.kbitx` sources with `scripts/kbitx2bdf.py` and runs with `make build`. Added `build-wsl.sh`.
 * Added a [glyph viewer](https://gissio.github.io/font_DotMatrix) of DotMatrix Mono Regular (`index.html`), updated by `scripts/update-index.py` on `make build`.

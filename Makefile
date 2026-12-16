@@ -30,14 +30,14 @@ help:
 	@echo
 	@echo "  make build:  Builds the fonts and places them in the fonts/ directory, and updates index.html"
 	@echo "  make test:   Tests the fonts with fontspector"
-	@echo "  make images: Builds the specimen images in the documentation/ directory"
+	@echo "  make images: Builds the images in the documentation/ directory"
 	@echo "  make clean:  Removes the venv and the generated files"
 	@echo
 
 build: build.stamp index.html
 
 images: venv build.stamp
-	. venv/bin/activate; python3 documentation/build-specimen.py; python3 documentation/build-screens.py; python3 documentation/build-presentation.py
+	. venv/bin/activate; python3 documentation/build-images.py
 
 venv: venv/touchfile
 

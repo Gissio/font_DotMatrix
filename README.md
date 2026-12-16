@@ -123,7 +123,7 @@ make build
 
 The fonts are placed in `fonts/`, and the glyph table of the glyph viewer (`index.html`) is updated from DotMatrix Mono Regular. Other targets:
 
-* `make images`: builds the images in `documentation/`: the screens (`build-screens.py`), the printouts and the photograph of a printout (`build-specimen.py`), and the photograph of a screen (`build-presentation.py`).
+* `make images`: builds the images in `documentation/` with `build-images.py`: the screens, the printouts, and the photographs of a printout and of a screen.
 * `make test`: tests the fonts with fontspector.
 * `make clean`: removes the venv and the generated files.
 
